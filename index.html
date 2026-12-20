@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포켓몬 그림자 퀴즈</title>
+<meta name="claude:search" content="게임보이 스타일의 포켓몬 그림자 퀴즈 게임. 1~2세대(251마리) 포켓몬 그림자를 1~4개 보여주고, 보기 중 그림자에 없는 포켓몬을 고르는 게임. 초록색 4단계 도트 화면과 십자키·A/B 버튼이 있는 휴대용 게임기 모양. Who's that Pokémon 실루엣 퀴즈와 비슷한 게임.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9d4c7,#1b1c19);--ink:light-dark(#2a2a33,#e6e2d6);
+--g0:#9bbc0f;--g1:#8bac0f;--g2:#306230;--g3:#0f380f;--body:#c9c6bd;--shade:#aaa69b;--bezel:#5d5f6b;--berry:#a3204f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Galmuri11,"Galmuri11",monospace;overflow-x:clip;
+min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px;-webkit-tap-highlight-color:transparent}
+h1{font:700 22px/1.2 Galmuri11,monospace;margin:4px 0 14px;letter-spacing:0}
+.gb{width:min(420px,100%);background:var(--body);border-radius:14px 14px 64px 14px;padding:22px 22px 30px;
+box-shadow:inset -6px -6px 0 var(--shade),0 10px 30px #0005;user-select:none}
+.bezel{background:var(--bezel);border-radius:10px 10px 38px 10px;padding:16px 18px 12px}
+.led{display:flex;align-items:center;gap:6px;color:#c9c6bd;font-size:11px;margin:-6px 0 8px}
+.led i{width:8px;height:8px;border-radius:50%;background:#e01e3a;box-shadow:0 0 6px #ff3a50}
+.scr{position:relative;aspect-ratio:10/9;background:var(--g0);color:var(--g3);container-type:inline-size;overflow:hidden;
+image-rendering:pixelated;box-shadow:inset 0 0 0 2px #0f380f33}
+.scr>section{position:absolute;inset:0;display:none;flex-direction:column;padding:3cqw}
+.scr>section.on{display:flex}
+.scr,.scr *{font-size:4.6cqw;line-height:1.35}
+.bar{display:flex;justify-content:space-between;font-size:4.2cqw}
+.box{border:1.2cqw double var(--g3);background:var(--g0);padding:1.6cqw 2.4cqw;border-radius:1.4cqw}
+.big{font-size:8.6cqw;font-family:Galmuri14,Galmuri11,monospace;text-align:center;line-height:1.1;margin:1cqw 0}
+.mid{flex:1;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;display:block}
+#tSil{width:38cqw;height:38cqw}
+.menu{display:grid;gap:.6cqw}
+.opt{display:flex;align-items:center;cursor:pointer;padding:.3cqw 0;white-space:nowrap;overflow:hidden}
+.opt::before{content:"";width:4.6cqw;flex:none}
+.opt.cur::before{content:"▶"}
+.opt.ok{background:var(--g3);color:var(--g0)}
+.opt.no{text-decoration:line-through}
+#shadows{flex:1;display:grid;place-items:center;gap:1cqw;padding:1cqw 0}
+#shadows canvas{width:var(--s);height:var(--s)}
+#shadows.n1{--s:44cqw}#shadows.n2{--s:36cqw;grid-template-columns:1fr 1fr}
+#shadows.n3{--s:28cqw;grid-template-columns:1fr 1fr 1fr}#shadows.n4{--s:22cqw;grid-template-columns:repeat(4,1fr)}
+#shadows div{display:grid;justify-items:center}
+#shadows span{font-size:3.6cqw;height:4.8cqw;white-space:nowrap}
+#opts{grid-template-columns:1fr 1fr;column-gap:2cqw}
+#q{margin-bottom:.6cqw}
+.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+.brand{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;color:#30307a;font:700 17px Galmuri11,monospace;font-style:italic}
+.brand small{font-style:normal;font-size:12px;color:#5d5f6b}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin-top:26px}
+.pad{position:relative;width:114px;height:114px}
+.pad button{position:absolute;width:38px;height:38px;background:#2b2b30;border:0;border-radius:3px;padding:0;color:#55555c;font-size:12px}
+.pad .u{left:38px;top:0}.pad .d{left:38px;bottom:0}.pad .l{left:0;top:38px}.pad .r{right:0;top:38px}
+.pad::after{content:"";position:absolute;left:38px;top:38px;width:38px;height:38px;background:#2b2b30;pointer-events:none}
+.ab{display:flex;gap:14px;transform:rotate(-25deg);padding:10px;background:#bcb8ae;border-radius:40px;grid-column:3}
+.ab div{display:grid;justify-items:center;gap:4px;color:#30307a;font-size:12px;font-weight:700}
+.ab div:first-child{margin-top:22px}
+.ab button{width:50px;height:50px;border-radius:50%;border:0;background:var(--berry);box-shadow:inset -3px -3px 0 #6d1235;color:#f2c9d6;font:700 15px Galmuri11,monospace}
+.ss{display:flex;justify-content:center;gap:22px;margin-top:22px}
+.ss div{display:grid;justify-items:center;gap:4px;font-size:11px;color:#30307a;transform:rotate(-25deg)}
+.ss button{width:52px;height:14px;border-radius:8px;border:0;background:#8d8a83;box-shadow:inset 0 -2px 0 #6c6a64}
+button{cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(.8);translate:0 1px}
+button:focus-visible,.gb:focus-visible{outline:3px solid #30307a;outline-offset:2px}
+.help{max-width:420px;font-size:13px;margin-top:16px;text-align:center;opacity:.8}
+</style>
+</head>
+<body>
+<h1>포켓몬 그림자 퀴즈</h1>
+<div class="gb" id="gb" tabindex="0" aria-label="게임 화면, 방향키와 Z/X 키로 조작">
+  <div class="bezel">
+    <div class="led"><i></i>BATTERY</div>
+    <div class="scr" id="scr">
+      <section id="sTitle" class="on">
+        <div class="big">그림자 퀴즈</div>
+        <div class="mid"><canvas id="tSil" width="56" height="56"></canvas></div>
+        <div class="box menu" id="tMenu">
+          <div class="opt" data-i="0">그림자 수 ◀ <b id="tN">2</b> ▶</div>
+          <div class="opt" data-i="1">문제 수 ◀ <b id="tR">10</b> ▶</div>
+          <div class="opt" data-i="2">게임 시작</div>
+        </div>
+      </section>
+      <section id="sGame">
+        <div class="bar"><span id="gQ">Q1/10</span><span id="gS">점수 0</span></div>
+        <div id="shadows"></div>
+        <div class="box">
+          <div id="q">여기에 없는 포켓몬은?</div>
+          <div class="menu" id="opts"></div>
+        </div>
+      </section>
+      <section id="sEnd">
+        <div class="big">결과</div>
+        <div class="mid" style="flex-direction:column;gap:2cqw">
+          <canvas id="eSil" width="56" height="56" style="width:34cqw;height:34cqw"></canvas>
+          <div class="big" id="eScore">0 / 10</div>
+        </div>
+        <div class="box"><div id="eMsg"></div><div class="blink">A: 다시하기  B: 처음으로</div></div>
+      </section>
+    </div>
+    <div class="brand"><span>그림자 퀴즈 BOY</span><small>1·2세대 251마리</small></div>
+  </div>
+  <div class="ctl">
+    <div class="pad">
+      <button class="u" data-k="up" aria-label="위">▲</button><button class="l" data-k="left" aria-label="왼쪽">◀</button>
+      <button class="r" data-k="right" aria-label="오른쪽">▶</button><button class="d" data-k="down" aria-label="아래">▼</button>
+    </div>
+    <div class="ab">
+      <div><button data-k="b" aria-label="B 버튼">B</button>B</div>
+      <div><button data-k="a" aria-label="A 버튼">A</button>A</div>
+    </div>
+  </div>
+  <div class="ss">
+    <div><button data-k="select" aria-label="SELECT"></button>SELECT</div>
+    <div><button data-k="start" aria-label="START"></button>START</div>
+  </div>
+</div>
+<p class="help">조작: 방향키 이동 · Z/Enter = A(선택) · X/Esc = B(뒤로) · 보기는 직접 눌러도 됩니다.<br>그림자들 중에 <b>없는</b> 포켓몬을 보기에서 고르세요.</p>
+
+<script>
+{
+const NAMES = "이상해씨 이상해풀 이상해꽃 파이리 리자드 리자몽 꼬부기 어니부기 거북왕 캐터피 단데기 버터플 뿔충이 딱충이 독침붕 구구 피죤 피죤투 꼬렛 레트라 깨비참 깨비드릴조 아보 아보크 피카츄 라이츄 모래두지 고지 니드런♀ 니드리나 니드퀸 니드런♂ 니드리노 니드킹 삐삐 픽시 식스테일 나인테일 푸린 푸크린 주뱃 골뱃 뚜벅쵸 냄새꼬 라플레시아 파라스 파라섹트 콘팡 도나리 디그다 닥트리오 나옹 페르시온 고라파덕 골덕 망키 성원숭 가디 윈디 발챙이 슈륙챙이 강챙이 캐이시 윤겔라 후딘 알통몬 근육몬 괴력몬 모다피 우츠동 우츠보트 왕눈해 독파리 꼬마돌 데구리 딱구리 포니타 날쌩마 야돈 야도란 코일 레어코일 파오리 두두 두트리오 쥬쥬 쥬레곤 질퍽이 질뻐기 셀러 파르셀 고오스 고우스트 팬텀 롱스톤 슬리프 슬리퍼 크랩 킹크랩 찌리리공 붐볼 아라리 나시 탕구리 텅구리 시라소몬 홍수몬 내루미 또가스 또도가스 뿔카노 코뿌리 럭키 덩쿠리 캥카 쏘드라 시드라 콘치 왕콘치 별가사리 아쿠스타 마임맨 스라크 루주라 에레브 마그마 쁘사이저 켄타로스 잉어킹 갸라도스 라프라스 메타몽 이브이 샤미드 쥬피썬더 부스터 폴리곤 암나이트 암스타 투구 투구푸스 프테라 잠만보 프리져 썬더 파이어 미뇽 신뇽 망나뇽 뮤츠 뮤 치코리타 베이리프 메가니움 브케인 마그케인 블레이범 리아코 엘리게이 장크로다일 꼬리선 다꼬리 부우부 야부엉 레디바 레디안 페이검 아리아도스 크로뱃 초라기 랜턴 피츄 삐 푸푸린 토게피 토게틱 네이티 네이티오 메리프 보송송 전룡 아르코 마릴 마릴리 꼬지모 왕구리 통통코 두코 솜솜코 에이팜 해너츠 해루미 왕자리 우파 누오 에브이 블래키 니로우 야도킹 무우마 안농 마자용 키링키 피콘 쏘콘 노고치 글라이거 강철톤 블루 그랑블루 침바루 핫삼 단단지 헤라크로스 포푸니 깜지곰 링곰 마그마그 마그카르고 꾸꾸리 메꾸리 코산호 총어 대포무노 딜리버드 만타인 무장조 델빌 헬가 킹드라 코코리 코리갑 폴리곤2 노라키 루브도 배루키 카포에라 뽀뽀라 에레키드 마그비 밀탱크 해피너스 라이코 앤테이 스이쿤 애버라스 데기라스 마기라스 루기아 칠색조 세레비".split(" ");
+const SZ = 56, COLS = 16, DARK = "#0f380f";
+const $ = id => document.getElementById(id);
+const sheet = new Image();
+sheet.src = "assets/sprites.png";
+
+function draw(cv, n, sil) {
+  const c = cv.getContext("2d");
+  c.globalCompositeOperation = "source-over";
+  c.clearRect(0, 0, SZ, SZ);
+  if (!sheet.complete || !n) return;
+  const i = n - 1;
+  c.drawImage(sheet, (i % COLS) * SZ, Math.floor(i / COLS) * SZ, SZ, SZ, 0, 0, SZ, SZ);
+  if (sil) { c.globalCompositeOperation = "source-in"; c.fillStyle = DARK; c.fillRect(0, 0, SZ, SZ); }
+}
+
+// --- sound: tiny square-wave beeps ---
+let ac;
+function beep(f, d = .06, at = 0) {
+  try {
+    ac ??= new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = "square"; o.frequency.value = f; g.gain.value = .05;
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const sfx = {
+  move: () => beep(880, .03),
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .08, i * .08)),
+  no: () => [220, 165].forEach((f, i) => beep(f, .15, i * .15)),
+  sel: () => beep(1319, .05)
+};
+
+// --- state ---
+let S = { scr: "title", n: 2, rounds: 10, cur: 2, round: 0, score: 0, shown: [], answer: 0, opts: [], picked: -1, titleMon: 25 };
+
+function pickDistinct(k) {
+  const s = new Set();
+  while (s.size < k) s.add(1 + Math.floor(Math.random() * 251));
+  return [...s];
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newRound() {
+  const ids = pickDistinct(S.n + 1);
+  S.answer = ids.pop();
+  S.shown = ids;
+  S.opts = shuffle([...ids, S.answer]);
+  S.picked = -1; S.cur = 0;
+}
+
+function show(id) { for (const s of document.querySelectorAll(".scr>section")) s.classList.toggle("on", s.id === id); }
+
+function render() {
+  if (S.scr === "title") {
+    show("sTitle");
+    $("tN").textContent = S.n; $("tR").textContent = S.rounds;
+    draw($("tSil"), S.titleMon, true);
+    document.querySelectorAll("#tMenu .opt").forEach((o, i) => o.classList.toggle("cur", i === S.cur));
+  } else if (S.scr === "game") {
+    show("sGame");
+    $("gQ").textContent = `Q${S.round + 1}/${S.rounds}`;
+    $("gS").textContent = `점수 ${S.score}`;
+    const done = S.picked >= 0, sh = $("shadows");
+    sh.className = "n" + S.n;
+    sh.innerHTML = S.shown.map(() => `<div><canvas width="56" height="56"></canvas><span></span></div>`).join("");
+    sh.querySelectorAll("div").forEach((d, i) => {
+      draw(d.firstChild, S.shown[i], !done);
+      d.lastChild.textContent = done ? NAMES[S.shown[i] - 1] : "";
+    });
+    $("opts").innerHTML = S.opts.map(() => `<div class="opt"></div>`).join("");
+    $("opts").querySelectorAll(".opt").forEach((o, i) => {
+      o.textContent = NAMES[S.opts[i] - 1];
+      o.dataset.i = i;
+      o.classList.toggle("cur", !done && i === S.cur);
+      if (done) {
+        o.classList.toggle("ok", S.opts[i] === S.answer);
+        o.classList.toggle("no", i === S.picked && S.opts[i] !== S.answer);
+      }
+    });
+    const right = done && S.opts[S.picked] === S.answer;
+    $("q").innerHTML = !done ? "여기에 <b>없는</b> 포켓몬은?" :
+      (right ? "정답! " : "땡! 정답은 ") + `<b></b>` + ` <span class="blink">▼</span>`;
+    if (done) $("q").querySelector("b").textContent = NAMES[S.answer - 1];
+  } else {
+    show("sEnd");
+    $("eScore").textContent = `${S.score} / ${S.rounds}`;
+    draw($("eSil"), S.answer, false);
+    const r = S.score / S.rounds;
+    $("eMsg").textContent = r === 1 ? "완벽해! 포켓몬 박사급!" : r >= .7 ? "훌륭한 트레이너야!" : r >= .4 ? "조금만 더 힘내!" : "도감을 더 채워보자!";
+  }
+  window.claude?.hot?.snapshot?.(() => S);
+}
+
+function startGame() { S.scr = "game"; S.round = 0; S.score = 0; newRound(); sfx.sel(); render(); }
+function choose(i) {
+  if (S.picked >= 0) return;
+  S.picked = i;
+  if (S.opts[i] === S.answer) { S.score++; sfx.ok(); } else sfx.no();
+  render();
+}
+function next() {
+  if (++S.round >= S.rounds) { S.scr = "end"; sfx.sel(); }
+  else { newRound(); sfx.move(); }
+  render();
+}
+function toTitle() { S.scr = "title"; S.cur = 2; S.titleMon = pickDistinct(1)[0]; render(); }
+
+function key(k) {
+  if (S.scr === "title") {
+    const adj = d => {
+      if (S.cur === 0) S.n = Math.min(4, Math.max(1, S.n + d));
+      else if (S.cur === 1) S.rounds = Math.min(30, Math.max(5, S.rounds + d * 5));
+      sfx.move();
+    };
+    if (k === "up") { S.cur = (S.cur + 2) % 3; sfx.move(); }
+    else if (k === "down" || k === "select") { S.cur = (S.cur + 1) % 3; sfx.move(); }
+    else if (k === "left") adj(-1);
+    else if (k === "right") adj(1);
+    else if (k === "start") return startGame();
+    else if (k === "a") { if (S.cur === 2) return startGame(); adj(1); }
+    else if (k === "b") { S.titleMon = pickDistinct(1)[0]; sfx.move(); }
+  } else if (S.scr === "game") {
+    if (S.picked >= 0) { if (k === "a" || k === "start") next(); else if (k === "b") toTitle(); return; }
+    const L = S.opts.length;
+    if (k === "left" || k === "right") { const c = S.cur + (k === "left" ? -1 : 1); if (c >= 0 && c < L) S.cur = c; sfx.move(); }
+    else if (k === "up") { if (S.cur - 2 >= 0) S.cur -= 2; sfx.move(); }
+    else if (k === "down" || k === "select") { S.cur = k === "select" ? (S.cur + 1) % L : Math.min(L - 1, S.cur + 2); sfx.move(); }
+    else if (k === "a") return choose(S.cur);
+    else if (k === "b") return toTitle();
+  } else {
+    if (k === "a" || k === "start") return startGame();
+    if (k === "b") return toTitle();
+  }
+  render();
+}
+
+const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", Shift: "select" };
+addEventListener("keydown", e => {
+  const k = KEYS[e.key];
+  if (!k) return;
+  e.preventDefault();
+  key(e.key === "Enter" && S.scr === "title" ? "start" : k);
+});
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => key(b.dataset.k)));
+$("tMenu").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (!o) return;
+  const i = +o.dataset.i;
+  if (i === 2) return startGame();
+  S.cur = i; key(e.clientX > o.getBoundingClientRect().left + o.offsetWidth / 2 ? "right" : "left");
+});
+$("opts").addEventListener("click", e => {
+  const o = e.target.closest(".opt");
+  if (S.picked >= 0) return next();
+  if (o) { S.cur = +o.dataset.i; choose(S.cur); }
+});
+$("shadows").addEventListener("click", () => { if (S.picked >= 0) next(); });
+$("q").addEventListener("click", () => { if (S.picked >= 0) next(); });
+$("sEnd").addEventListener("click", e => { if (!e.target.closest("[data-k]")) startGame(); });
+
+function boot(d) {
+  if (d && d.scr) S = { ...S, ...d };
+  else S.titleMon = pickDistinct(1)[0];
+  render();
+}
+sheet.onload = () => render();
+const h = window.claude?.hot;
+h?.ready ? h.ready(boot) : boot(h?.data ?? {});
+}
+</script>
+</body>
+</html>
