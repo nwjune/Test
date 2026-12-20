@@ -13,11 +13,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Galmuri11,"Galmuri11",monospace;overflow-x:clip;
 min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px;-webkit-tap-highlight-color:transparent}
-h1{font:700 22px/1.2 Galmuri11,monospace;margin:4px 0 14px;letter-spacing:0}
 .gb{width:min(420px,100%);background:var(--body);border-radius:14px 14px 64px 14px;padding:22px 22px 30px;
-box-shadow:inset -6px -6px 0 var(--shade),0 10px 30px #0005;user-select:none}
+box-shadow:inset -6px -6px 0 var(--shade),0 3px 0 #0002;position:relative;user-select:none}
 .bezel{background:var(--bezel);border-radius:10px 10px 38px 10px;padding:16px 18px 12px}
-.led{display:flex;align-items:center;gap:6px;color:#c9c6bd;font-size:11px;margin:-6px 0 8px}
+.stripe{height:6px;margin:-6px -6px 10px;border-top:2px solid #8b1e4b;border-bottom:2px solid #2e2e7a;height:6px}
+.led{display:flex;align-items:center;gap:6px;color:#c9c6bd;font-size:11px;margin:0 0 8px}
 .led i{width:8px;height:8px;border-radius:50%;background:#e01e3a;box-shadow:0 0 6px #ff3a50}
 .scr{position:relative;aspect-ratio:10/9;background:var(--g0);color:var(--g3);container-type:inline-size;overflow:hidden;
 image-rendering:pixelated;box-shadow:inset 0 0 0 2px #0f380f33}
@@ -35,7 +35,6 @@ canvas{image-rendering:pixelated;display:block}
 .opt::before{content:"";width:4.6cqw;flex:none}
 .opt.cur::before{content:"▶"}
 .opt.ok{background:var(--g3);color:var(--g0)}
-.opt.no{text-decoration:line-through}
 #shadows{flex:1;display:grid;place-items:center;gap:1cqw;padding:1cqw 0}
 #shadows canvas{width:var(--s);height:var(--s)}
 #shadows.n1{--s:44cqw}#shadows.n2{--s:36cqw;grid-template-columns:1fr 1fr}
@@ -46,30 +45,31 @@ canvas{image-rendering:pixelated;display:block}
 #q{margin-bottom:.6cqw}
 .blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.blink{animation:none}}
-.brand{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;color:#30307a;font:700 17px Galmuri11,monospace;font-style:italic}
-.brand small{font-style:normal;font-size:12px;color:#5d5f6b}
+.brand{margin:10px 2px 0;color:#c9c6bd;font:700 15px Galmuri11,monospace;font-style:italic;opacity:.75}
 .ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin-top:26px}
 .pad{position:relative;width:114px;height:114px}
-.pad button{position:absolute;width:38px;height:38px;background:#2b2b30;border:0;border-radius:3px;padding:0;color:#55555c;font-size:12px}
+.pad button{position:absolute;width:38px;height:38px;background:#2b2b30;border:0;border-radius:3px;padding:0}
 .pad .u{left:38px;top:0}.pad .d{left:38px;bottom:0}.pad .l{left:0;top:38px}.pad .r{right:0;top:38px}
-.pad::after{content:"";position:absolute;left:38px;top:38px;width:38px;height:38px;background:#2b2b30;pointer-events:none}
+.pad::after{content:"";position:absolute;left:38px;top:38px;width:38px;height:38px;background:radial-gradient(circle,#1d1d21 0 9px,#2b2b30 10px);pointer-events:none}
 .ab{display:flex;gap:14px;transform:rotate(-25deg);padding:10px;background:#bcb8ae;border-radius:40px;grid-column:3}
 .ab div{display:grid;justify-items:center;gap:4px;color:#30307a;font-size:12px;font-weight:700}
 .ab div:first-child{margin-top:22px}
-.ab button{width:50px;height:50px;border-radius:50%;border:0;background:var(--berry);box-shadow:inset -3px -3px 0 #6d1235;color:#f2c9d6;font:700 15px Galmuri11,monospace}
+.ab button{width:50px;height:50px;border-radius:50%;border:0;background:var(--berry);box-shadow:inset -3px -3px 0 #6d1235}
 .ss{display:flex;justify-content:center;gap:22px;margin-top:22px}
 .ss div{display:grid;justify-items:center;gap:4px;font-size:11px;color:#30307a;transform:rotate(-25deg)}
 .ss button{width:52px;height:14px;border-radius:8px;border:0;background:#8d8a83;box-shadow:inset 0 -2px 0 #6c6a64}
 button{cursor:pointer;touch-action:manipulation}
 button:active{filter:brightness(.8);translate:0 1px}
 button:focus-visible,.gb:focus-visible{outline:3px solid #30307a;outline-offset:2px}
-.help{max-width:420px;font-size:13px;margin-top:16px;text-align:center;opacity:.8}
+.help{max-width:420px;font-size:13px;margin-top:14px;text-align:center;opacity:.65}
+.spk{position:absolute;right:26px;bottom:34px;display:flex;gap:7px;transform:rotate(-30deg);pointer-events:none}
+.spk i{width:5px;height:44px;border-radius:3px;background:#9c988e;box-shadow:inset 1px 1px 0 #7a776f}
 </style>
 </head>
 <body>
-<h1>포켓몬 그림자 퀴즈</h1>
 <div class="gb" id="gb" tabindex="0" aria-label="게임 화면, 방향키와 Z/X 키로 조작">
   <div class="bezel">
+    <div class="stripe"></div>
     <div class="led"><i></i>BATTERY</div>
     <div class="scr" id="scr">
       <section id="sTitle" class="on">
@@ -102,18 +102,19 @@ button:focus-visible,.gb:focus-visible{outline:3px solid #30307a;outline-offset:
   </div>
   <div class="ctl">
     <div class="pad">
-      <button class="u" data-k="up" aria-label="위">▲</button><button class="l" data-k="left" aria-label="왼쪽">◀</button>
-      <button class="r" data-k="right" aria-label="오른쪽">▶</button><button class="d" data-k="down" aria-label="아래">▼</button>
+      <button class="u" data-k="up" aria-label="위"></button><button class="l" data-k="left" aria-label="왼쪽"></button>
+      <button class="r" data-k="right" aria-label="오른쪽"></button><button class="d" data-k="down" aria-label="아래"></button>
     </div>
     <div class="ab">
-      <div><button data-k="b" aria-label="B 버튼">B</button>B</div>
-      <div><button data-k="a" aria-label="A 버튼">A</button>A</div>
+      <div><button data-k="b" aria-label="B 버튼"></button>B</div>
+      <div><button data-k="a" aria-label="A 버튼"></button>A</div>
     </div>
   </div>
   <div class="ss">
     <div><button data-k="select" aria-label="SELECT"></button>SELECT</div>
     <div><button data-k="start" aria-label="START"></button>START</div>
   </div>
+  <div class="spk"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <p class="help">조작: 방향키 이동 · Z/Enter = A(선택) · X/Esc = B(뒤로) · 보기는 직접 눌러도 됩니다.<br>그림자들 중에 <b>없는</b> 포켓몬을 보기에서 고르세요.</p>
 
@@ -193,10 +194,9 @@ function render() {
     $("opts").querySelectorAll(".opt").forEach((o, i) => {
       o.textContent = NAMES[S.opts[i] - 1];
       o.dataset.i = i;
-      o.classList.toggle("cur", !done && i === S.cur);
+      o.classList.toggle("cur", done ? i === S.picked && S.opts[i] !== S.answer : i === S.cur);
       if (done) {
         o.classList.toggle("ok", S.opts[i] === S.answer);
-        o.classList.toggle("no", i === S.picked && S.opts[i] !== S.answer);
       }
     });
     const right = done && S.opts[S.picked] === S.answer;
