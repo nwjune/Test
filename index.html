@@ -78,27 +78,27 @@ button:focus-visible,.gb:focus-visible{outline:3px solid #30307a;outline-offset:
         <div class="box menu" id="tMenu">
           <div class="opt" data-i="0">그림자 수 ◀ <b id="tN">2</b> ▶</div>
           <div class="opt" data-i="1">문제 수 ◀ <b id="tR">10</b> ▶</div>
-          <div class="opt" data-i="2">시작하기</div>
+          <div class="opt" data-i="2">게임 시작</div>
         </div>
       </section>
       <section id="sGame">
-        <div class="bar"><span id="gQ">1/10</span><span id="gS">맞힘 0</span></div>
+        <div class="bar"><span id="gQ">Q1/10</span><span id="gS">점수 0</span></div>
         <div id="shadows"></div>
         <div class="box">
-          <div id="q">이 중에 없는 포켓몬은?</div>
+          <div id="q">여기에 없는 포켓몬은?</div>
           <div class="menu" id="opts"></div>
         </div>
       </section>
       <section id="sEnd">
-        <div class="big">끝!</div>
+        <div class="big">결과</div>
         <div class="mid" style="flex-direction:column;gap:2cqw">
           <canvas id="eSil" width="56" height="56" style="width:34cqw;height:34cqw"></canvas>
           <div class="big" id="eScore">0 / 10</div>
         </div>
-        <div class="box"><div id="eMsg"></div><div class="blink" style="display:flex;gap:5cqw"><span>A 한 판 더</span><span>B 처음으로</span></div></div>
+        <div class="box"><div id="eMsg"></div><div class="blink">A: 다시하기  B: 처음으로</div></div>
       </section>
     </div>
-    <div class="brand">그림자 퀴즈</div>
+    <div class="brand"><span>그림자 퀴즈 BOY</span><small>1·2세대 251마리</small></div>
   </div>
   <div class="ctl">
     <div class="pad">
@@ -116,7 +116,7 @@ button:focus-visible,.gb:focus-visible{outline:3px solid #30307a;outline-offset:
   </div>
   <div class="spk"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
-<p class="help">키보드: 방향키로 움직이고 Z로 고르고 X로 돌아가요.<br>화면을 직접 눌러도 돼요.</p>
+<p class="help">조작: 방향키 이동 · Z/Enter = A(선택) · X/Esc = B(뒤로) · 보기는 직접 눌러도 됩니다.<br>그림자들 중에 <b>없는</b> 포켓몬을 보기에서 고르세요.</p>
 
 <script>
 {
@@ -181,8 +181,8 @@ function render() {
     document.querySelectorAll("#tMenu .opt").forEach((o, i) => o.classList.toggle("cur", i === S.cur));
   } else if (S.scr === "game") {
     show("sGame");
-    $("gQ").textContent = `${S.round + 1}/${S.rounds}`;
-    $("gS").textContent = `맞힘 ${S.score}`;
+    $("gQ").textContent = `Q${S.round + 1}/${S.rounds}`;
+    $("gS").textContent = `점수 ${S.score}`;
     const done = S.picked >= 0, sh = $("shadows");
     sh.className = "n" + S.n;
     sh.innerHTML = S.shown.map(() => `<div><canvas width="56" height="56"></canvas><span></span></div>`).join("");
@@ -200,7 +200,7 @@ function render() {
       }
     });
     const right = done && S.opts[S.picked] === S.answer;
-    $("q").innerHTML = !done ? "이 중에 없는 포켓몬은?" :
+    $("q").innerHTML = !done ? "여기에 <b>없는</b> 포켓몬은?" :
       (right ? "정답! " : "땡! 정답은 ") + `<b></b>` + ` <span class="blink">▼</span>`;
     if (done) $("q").querySelector("b").textContent = NAMES[S.answer - 1];
   } else {
@@ -208,7 +208,7 @@ function render() {
     $("eScore").textContent = `${S.score} / ${S.rounds}`;
     draw($("eSil"), S.answer, false);
     const r = S.score / S.rounds;
-    $("eMsg").textContent = r === 1 ? "다 맞혔다. 그림자만 봐도 아는구나." : r >= .7 ? "거의 다 맞혔네. 몇 마리만 헷갈렸어." : r >= .4 ? "반쯤 맞혔어. 한 판 더 해볼까?" : "그림자만으론 어렵지? 다시 해보자.";
+    $("eMsg").textContent = r === 1 ? "완벽해! 포켓몬 박사급!" : r >= .7 ? "훌륭한 트레이너야!" : r >= .4 ? "조금만 더 힘내!" : "도감을 더 채워보자!";
   }
   window.claude?.hot?.snapshot?.(() => S);
 }
